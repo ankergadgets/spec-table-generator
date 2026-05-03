@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Specification HTML Generator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f5f7fb;
+      color: #222;
+      padding: 24px;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .header,
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      padding: 20px;
+    }
+
+    .header {
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+    }
+
+    .header p,
+    .hint {
+      color: #666;
+      line-height: 1.6;
+    }
+
+    .header p {
+      margin: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 230px;
+      resize: vertical;
+      border: 1px solid #d7dce5;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      outline: none;
+      font-family: Consolas, monospace;
+    }
+
+    textarea:focus {
+      border-color: #1aa7ec;
+      box-shadow: 0 0 0 3px rgba(26, 167, 236, 0.12);
+    }
+
+    .hint {
+      font-size: 13px;
+      margin: 8px 0 14px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      background: #1aa7ec;
+      color: #ffffff;
+    }
+
+    button.secondary {
+      background: #eef2f7;
+      color: #222;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .preview-wrap {
+      overflow-x: auto;
+      border-radius: 8px;
+    }
+
+    .generated-code {
+      min-height: 260px;
+      background: #111827;
+      color: #e5e7eb;
+      border-color: #111827;
+    }
+
+    .message {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #e8fff1;
+      color: #137333;
+      font-size: 14px;
+    }
+
+    /* Preview table CSS only */
+    .spec-table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 5px;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #333333;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .spec-table td {
+      padding: 8px 25px;
+      background: #eeeeee;
+      vertical-align: middle;
+    }
+
+    .spec-table td:first-child {
+      width: 15%;
+      min-width: 135px;
+      background: #f7f7f7;
+      font-weight: 400;
+    }
+
+    .spec-table td:last-child {
+      width: 85%;
+    }
+
+    .spec-table a {
+      color: #00a4e4;
+      text-decoration: none;
+    }
+
+    .spec-table a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 800px) {
+      body {
+        padding: 14px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header h1 {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="header">
+      <h1>Product Specification HTML Generator</h1>
+      <p>Excel থেকে দুই কলামের specification data কপি করে paste করুন। এই টুল শুধু HTML output দেবে, আর table design লোড হবে আপনার CDN CSS থেকে।</p>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Excel Data Paste করুন</h2>
+        <p class="hint">Format: প্রথম কলাম = Label, দ্বিতীয় কলাম = Value। Excel থেকে সরাসরি copy-paste করলেই হবে।</p>
+        <textarea id="excelInput" placeholder="Title	Ayatul Kursi Bracelet
+Brand	Non-Brand
+Material	Stainless Steel
+Country of Origin	China
+Design	Ayatul Kursi Engraving"></textarea>
+
+        <div class="buttons">
+          <button onclick="generateCode()">Generate HTML</button>
+          <button class="secondary" onclick="loadSample()">Load Sample</button>
+          <button class="secondary" onclick="clearAll()">Clear</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Live Preview</h2>
+        <div id="preview" class="preview-wrap"></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 20px;">
+      <h2>Website এ বসানোর HTML</h2>
+      <p class="hint">এই output-এ CSS link থাকবে: https://cdn.jsdelivr.net/gh/ankergadgets/spec-table-tool/style.css</p>
+      <textarea id="outputCode" class="generated-code" readonly></textarea>
+      <div class="buttons">
+        <button onclick="copyCode()">Copy HTML</button>
+      </div>
+      <div id="copyMessage" class="message">HTML copied successfully!</div>
+    </section>
+  </main>
+
+  <script>
+    const cssCdnUrl = 'https://cdn.jsdelivr.net/gh/ankergadgets/spec-table-tool/style.css';
+
+    const sampleData = `Title\tAyatul Kursi Bracelet
+Brand\tNon-Brand
+Material\tStainless Steel
+Country of Origin\tChina
+Design\tAyatul Kursi Engraving
+Usage\tDaily Wear, Special Occasions
+Size\tAdjustable Fit
+Suitable For\tMen and Women`;
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function makeLinks(text) {
+      const safeText = escapeHtml(text);
+      return safeText.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+    }
+
+    function parseExcelData(rawData) {
+      return rawData
+        .split('\n')
+        .map(row => row.trim())
+        .filter(row => row.length > 0)
+        .map(row => {
+          let columns = row.split('\t');
+
+          if (columns.length < 2) {
+            columns = row.split(',');
+          }
+
+          const label = columns[0] ? columns[0].trim() : '';
+          const value = columns.slice(1).join(' ').trim();
+
+          return { label, value };
+        })
+        .filter(item => item.label && item.value);
+    }
+
+    function buildTableHtml(items) {
+      const rows = items.map(item => {
+        const valueHtml = makeLinks(item.value);
+        return `    <tr>\n      <td>${escapeHtml(item.label)}</td>\n      <td>${valueHtml}</td>\n    </tr>`;
+      }).join('\n');
+
+      return `<div class="spec-table-wrapper">\n  <table class="spec-table">\n${rows}\n  </table>\n</div>`;
+    }
+
+    function buildOutputHtml(items) {
+      return `<link rel="stylesheet" href="${cssCdnUrl}">\n\n${buildTableHtml(items)}`;
+    }
+
+    function generateCode() {
+      const rawData = document.getElementById('excelInput').value;
+      const items = parseExcelData(rawData);
+      const preview = document.getElementById('preview');
+      const outputCode = document.getElementById('outputCode');
+
+      if (!items.length) {
+        preview.innerHTML = '<p style="color:#d93025;">Please paste valid two-column Excel data.</p>';
+        outputCode.value = '';
+        return;
+      }
+
+      preview.innerHTML = buildTableHtml(items);
+      outputCode.value = buildOutputHtml(items);
+    }
+
+    function copyCode() {
+      const outputCode = document.getElementById('outputCode');
+      const message = document.getElementById('copyMessage');
+
+      if (!outputCode.value.trim()) {
+        generateCode();
+      }
+
+      outputCode.select();
+      outputCode.setSelectionRange(0, 999999);
+      document.execCommand('copy');
+
+      message.style.display = 'block';
+      setTimeout(() => {
+        message.style.display = 'none';
+      }, 1800);
+    }
+
+    function loadSample() {
+      document.getElementById('excelInput').value = sampleData;
+      generateCode();
+    }
+
+    function clearAll() {
+      document.getElementById('excelInput').value = '';
+      document.getElementById('preview').innerHTML = '';
+      document.getElementById('outputCode').value = '';
+    }
+
+    loadSample();
+  </script>
+</body>
+</html>
